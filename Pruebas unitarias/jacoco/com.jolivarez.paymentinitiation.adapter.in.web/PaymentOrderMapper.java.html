@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaymentOrderMapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">payment-initiation</a> &gt; <a href="index.source.html" class="el_package">com.jolivarez.paymentinitiation.adapter.in.web</a> &gt; <span class="el_source">PaymentOrderMapper.java</span></div><h1>PaymentOrderMapper.java</h1><pre class="source lang-java linenums">package com.jolivarez.paymentinitiation.adapter.in.web;
+
+import com.jolivarez.paymentinitiation.adapter.in.web.model.AccountReference;
+import com.jolivarez.paymentinitiation.adapter.in.web.model.Money;
+import com.jolivarez.paymentinitiation.adapter.in.web.model.PaymentOrderInitiationRequest;
+import com.jolivarez.paymentinitiation.adapter.in.web.model.PaymentOrderStatusEnum;
+import com.jolivarez.paymentinitiation.domain.model.PaymentOrder;
+import com.jolivarez.paymentinitiation.domain.port.in.PaymentOrderCommandService.InitiatePaymentOrderCommand;
+import com.jolivarez.paymentinitiation.domain.port.in.PaymentOrderCommandService.InitiationResult;
+import java.net.URI;
+import java.util.Optional;
+import org.openapitools.jackson.nullable.JsonNullable;
+import org.springframework.stereotype.Component;
+import org.springframework.web.util.UriComponentsBuilder;
+
+/**
+ * Bridges OpenAPI-generated transport models with the domain commands and aggregates so the
+ * WebFlux adapter remains a thin translation layer within the hexagonal architecture.
+ */
+@Component
+<span class="fc" id="L21">public class PaymentOrderMapper {</span>
+
+    public InitiatePaymentOrderCommand toCommand(PaymentOrderInitiationRequest request, String idempotencyKey) {
+<span class="fc" id="L24">        var debtor = com.jolivarez.paymentinitiation.domain.model.AccountReference.of(</span>
+<span class="fc" id="L25">                request.getDebtorAccount().getIban());</span>
+<span class="fc" id="L26">        var creditor = com.jolivarez.paymentinitiation.domain.model.AccountReference.of(</span>
+<span class="fc" id="L27">                request.getCreditorAccount().getIban());</span>
+<span class="fc" id="L28">        var amount = com.jolivarez.paymentinitiation.domain.model.Money.of(</span>
+<span class="fc" id="L29">                request.getInstructedAmount().getAmount(),</span>
+<span class="fc" id="L30">                request.getInstructedAmount().getCurrency());</span>
+<span class="fc" id="L31">        JsonNullable&lt;String&gt; remittanceNullable = request.getRemittanceInformation();</span>
+<span class="fc" id="L32">        Optional&lt;String&gt; remittance = Optional.ofNullable(remittanceNullable)</span>
+<span class="fc" id="L33">                .filter(JsonNullable::isPresent)</span>
+<span class="fc" id="L34">                .map(JsonNullable::get)</span>
+<span class="fc" id="L35">                .map(String::trim)</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">                .filter(value -&gt; !value.isBlank());</span>
+<span class="fc" id="L37">        Optional&lt;String&gt; idempotency = Optional.ofNullable(idempotencyKey)</span>
+<span class="fc" id="L38">                .map(String::trim)</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">                .filter(value -&gt; !value.isBlank());</span>
+<span class="fc" id="L40">        return new InitiatePaymentOrderCommand(</span>
+<span class="fc" id="L41">                request.getExternalReference(),</span>
+<span class="fc" id="L42">                debtor,</span>
+<span class="fc" id="L43">                creditor,</span>
+<span class="fc" id="L44">                amount,</span>
+<span class="fc" id="L45">                remittance,</span>
+<span class="fc" id="L46">                request.getRequestedExecutionDate(),</span>
+<span class="fc" id="L47">                idempotency</span>
+        );
+    }
+
+    public com.jolivarez.paymentinitiation.adapter.in.web.model.PaymentOrder toResponse(PaymentOrder paymentOrder) {
+<span class="fc" id="L52">        var response = new com.jolivarez.paymentinitiation.adapter.in.web.model.PaymentOrder()</span>
+<span class="fc" id="L53">                .id(paymentOrder.id())</span>
+<span class="fc" id="L54">                .externalReference(paymentOrder.externalReference())</span>
+<span class="fc" id="L55">                .debtorAccount(toAccountReference(paymentOrder.debtorAccount().iban()))</span>
+<span class="fc" id="L56">                .creditorAccount(toAccountReference(paymentOrder.creditorAccount().iban()))</span>
+<span class="fc" id="L57">                .instructedAmount(toMoney(paymentOrder.instructedAmount().amount(), paymentOrder.instructedAmount().currency()))</span>
+<span class="fc" id="L58">                .requestedExecutionDate(paymentOrder.requestedExecutionDate())</span>
+<span class="fc" id="L59">                .status(PaymentOrderStatusEnum.fromValue(paymentOrder.status().name()))</span>
+<span class="fc" id="L60">                .createdAt(paymentOrder.createdAt())</span>
+<span class="fc" id="L61">                .updatedAt(paymentOrder.updatedAt());</span>
+<span class="fc" id="L62">        paymentOrder.remittanceInformationOptional()</span>
+<span class="fc" id="L63">                .ifPresent(response::remittanceInformation);</span>
+<span class="fc" id="L64">        return response;</span>
+    }
+
+    public com.jolivarez.paymentinitiation.adapter.in.web.model.PaymentOrderStatus toStatusResponse(PaymentOrder paymentOrder) {
+<span class="fc" id="L68">        return new com.jolivarez.paymentinitiation.adapter.in.web.model.PaymentOrderStatus()</span>
+<span class="fc" id="L69">                .id(paymentOrder.id())</span>
+<span class="fc" id="L70">                .status(PaymentOrderStatusEnum.fromValue(paymentOrder.status().name()))</span>
+<span class="fc" id="L71">                .lastUpdate(paymentOrder.updatedAt());</span>
+    }
+
+    public URI buildLocation(InitiationResult initiationResult, URI requestUri) {
+<span class="fc" id="L75">        return UriComponentsBuilder.fromUri(requestUri)</span>
+<span class="fc" id="L76">                .replaceQuery(null)</span>
+<span class="fc" id="L77">                .pathSegment(initiationResult.paymentOrder().id())</span>
+<span class="fc" id="L78">                .build()</span>
+<span class="fc" id="L79">                .toUri();</span>
+    }
+
+    private AccountReference toAccountReference(String iban) {
+<span class="fc" id="L83">        return new AccountReference().iban(iban);</span>
+    }
+
+    private Money toMoney(java.math.BigDecimal amount, String currency) {
+<span class="fc" id="L87">        return new Money(amount, currency);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

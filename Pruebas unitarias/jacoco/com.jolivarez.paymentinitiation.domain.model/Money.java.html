@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Money.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">payment-initiation</a> &gt; <a href="index.source.html" class="el_package">com.jolivarez.paymentinitiation.domain.model</a> &gt; <span class="el_source">Money.java</span></div><h1>Money.java</h1><pre class="source lang-java linenums">package com.jolivarez.paymentinitiation.domain.model;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Currency;
+import java.util.Locale;
+import java.util.Objects;
+
+public final class Money {
+
+    private final BigDecimal amount;
+    private final String currency;
+
+<span class="fc" id="L14">    private Money(BigDecimal amount, String currency) {</span>
+<span class="fc" id="L15">        this.amount = amount;</span>
+<span class="fc" id="L16">        this.currency = currency;</span>
+<span class="fc" id="L17">    }</span>
+
+    public static Money of(BigDecimal amount, String currencyCode) {
+<span class="fc" id="L20">        Objects.requireNonNull(amount, &quot;amount&quot;);</span>
+<span class="fc" id="L21">        Objects.requireNonNull(currencyCode, &quot;currency&quot;);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (amount.signum() &lt;= 0) {</span>
+<span class="fc" id="L23">            throw new IllegalArgumentException(&quot;Amount must be greater than zero&quot;);</span>
+        }
+<span class="fc" id="L25">        Currency currency = Currency.getInstance(currencyCode.toUpperCase(Locale.ROOT));</span>
+<span class="fc" id="L26">        int scale = Math.max(currency.getDefaultFractionDigits(), 0);</span>
+<span class="fc" id="L27">        BigDecimal normalizedAmount = amount.setScale(scale, RoundingMode.HALF_UP);</span>
+<span class="fc" id="L28">        return new Money(normalizedAmount, currency.getCurrencyCode());</span>
+    }
+
+    public BigDecimal amount() {
+<span class="fc" id="L32">        return amount;</span>
+    }
+
+    public String currency() {
+<span class="fc" id="L36">        return currency;</span>
+    }
+
+    @Override
+    public boolean equals(Object o) {
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (this == o) {</span>
+<span class="fc" id="L42">            return true;</span>
+        }
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (!(o instanceof Money money)) {</span>
+<span class="fc" id="L45">            return false;</span>
+        }
+<span class="pc bpc" id="L47" title="1 of 4 branches missed.">        return amount.compareTo(money.amount) == 0 &amp;&amp; currency.equals(money.currency);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="fc" id="L52">        return Objects.hash(amount.stripTrailingZeros(), currency);</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L57">        return &quot;Money{&quot; + &quot;amount=&quot; + amount + &quot;, currency='&quot; + currency + '\'' + '}';</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

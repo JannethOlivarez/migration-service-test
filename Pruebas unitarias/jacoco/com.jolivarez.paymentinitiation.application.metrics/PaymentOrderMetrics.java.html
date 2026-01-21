@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaymentOrderMetrics.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">payment-initiation</a> &gt; <a href="index.source.html" class="el_package">com.jolivarez.paymentinitiation.application.metrics</a> &gt; <span class="el_source">PaymentOrderMetrics.java</span></div><h1>PaymentOrderMetrics.java</h1><pre class="source lang-java linenums">package com.jolivarez.paymentinitiation.application.metrics;
+
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.stereotype.Component;
+
+@Component
+public class PaymentOrderMetrics {
+
+    private final Counter initiatedCounter;
+    private final Counter idempotentCounter;
+    private final Counter conflictCounter;
+
+<span class="fc" id="L14">    public PaymentOrderMetrics(MeterRegistry meterRegistry) {</span>
+<span class="fc" id="L15">        this.initiatedCounter = Counter.builder(&quot;payment_orders_initiated_total&quot;)</span>
+<span class="fc" id="L16">                .description(&quot;Total payment orders successfully initiated&quot;)</span>
+<span class="fc" id="L17">                .register(meterRegistry);</span>
+<span class="fc" id="L18">        this.idempotentCounter = Counter.builder(&quot;payment_orders_idempotent_hits_total&quot;)</span>
+<span class="fc" id="L19">                .description(&quot;Idempotent payment order requests returning cached result&quot;)</span>
+<span class="fc" id="L20">                .register(meterRegistry);</span>
+<span class="fc" id="L21">        this.conflictCounter = Counter.builder(&quot;payment_orders_conflicts_total&quot;)</span>
+<span class="fc" id="L22">                .description(&quot;Payment order conflicts due to duplicate external references&quot;)</span>
+<span class="fc" id="L23">                .register(meterRegistry);</span>
+<span class="fc" id="L24">    }</span>
+
+    public void recordInitiated() {
+<span class="fc" id="L27">        initiatedCounter.increment();</span>
+<span class="fc" id="L28">    }</span>
+
+    public void recordIdempotentHit() {
+<span class="fc" id="L31">        idempotentCounter.increment();</span>
+<span class="fc" id="L32">    }</span>
+
+    public void recordConflict() {
+<span class="fc" id="L35">        conflictCounter.increment();</span>
+<span class="fc" id="L36">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

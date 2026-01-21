@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaymentOrderApplicationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">payment-initiation</a> &gt; <a href="index.source.html" class="el_package">com.jolivarez.paymentinitiation.application.service</a> &gt; <span class="el_source">PaymentOrderApplicationService.java</span></div><h1>PaymentOrderApplicationService.java</h1><pre class="source lang-java linenums">package com.jolivarez.paymentinitiation.application.service;
+
+import com.jolivarez.paymentinitiation.application.metrics.PaymentOrderMetrics;
+import com.jolivarez.paymentinitiation.domain.exception.PaymentOrderAlreadyExistsException;
+import com.jolivarez.paymentinitiation.domain.exception.PaymentOrderNotFoundException;
+import com.jolivarez.paymentinitiation.domain.model.PaymentOrder;
+import com.jolivarez.paymentinitiation.domain.port.in.PaymentOrderCommandService;
+import com.jolivarez.paymentinitiation.domain.port.in.PaymentOrderQueryService;
+import com.jolivarez.paymentinitiation.domain.port.out.PaymentOrderRepository;
+import java.time.Clock;
+import java.util.Objects;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
+
+/**
+ * Application-layer orchestrator that implements inbound domain ports. It coordinates
+ * idempotent creation and retrieval of payment orders by delegating persistence concerns
+ * to the outbound repository port while keeping business rules within the domain model.
+ */
+@Service
+public class PaymentOrderApplicationService implements PaymentOrderCommandService, PaymentOrderQueryService {
+
+    private final PaymentOrderRepository paymentOrderRepository;
+    private final Clock clock;
+    private final PaymentOrderMetrics metrics;
+
+    public PaymentOrderApplicationService(PaymentOrderRepository paymentOrderRepository, Clock clock,
+<span class="fc" id="L28">                                          PaymentOrderMetrics metrics) {</span>
+<span class="fc" id="L29">        this.paymentOrderRepository = Objects.requireNonNull(paymentOrderRepository);</span>
+<span class="fc" id="L30">        this.clock = Objects.requireNonNull(clock);</span>
+<span class="fc" id="L31">        this.metrics = Objects.requireNonNull(metrics);</span>
+<span class="fc" id="L32">    }</span>
+
+    @Override
+    public Mono&lt;InitiationResult&gt; initiate(InitiatePaymentOrderCommand command) {
+<span class="fc" id="L36">        Objects.requireNonNull(command, &quot;command&quot;);</span>
+<span class="fc" id="L37">        return findByIdempotencyKey(command)</span>
+<span class="fc" id="L38">                .map(existing -&gt; new InitiationResult(existing, false))</span>
+<span class="fc" id="L39">                .doOnNext(result -&gt; metrics.recordIdempotentHit())</span>
+<span class="fc" id="L40">                .switchIfEmpty(Mono.defer(() -&gt; verifyExternalReference(command)</span>
+<span class="fc" id="L41">                        .then(Mono.fromSupplier(() -&gt; PaymentOrder.initiate(</span>
+<span class="fc" id="L42">                                command.externalReference(),</span>
+<span class="fc" id="L43">                                command.debtorAccount(),</span>
+<span class="fc" id="L44">                                command.creditorAccount(),</span>
+<span class="fc" id="L45">                                command.instructedAmount(),</span>
+<span class="fc" id="L46">                                command.remittanceInformation(),</span>
+<span class="fc" id="L47">                                command.requestedExecutionDate(),</span>
+                                clock,
+<span class="fc" id="L49">                                command.idempotencyKey()</span>
+                        )))
+<span class="fc" id="L51">                        .flatMap(paymentOrderRepository::save)</span>
+<span class="fc" id="L52">                        .doOnNext(saved -&gt; metrics.recordInitiated())</span>
+<span class="fc" id="L53">                        .map(saved -&gt; new InitiationResult(saved, true))));</span>
+    }
+
+    private Mono&lt;Void&gt; verifyExternalReference(InitiatePaymentOrderCommand command) {
+<span class="fc" id="L57">        return paymentOrderRepository.existsByExternalReference(command.externalReference())</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                .flatMap(exists -&gt; Boolean.TRUE.equals(exists)</span>
+<span class="fc" id="L59">                        ? Mono.defer(() -&gt; {</span>
+<span class="fc" id="L60">                            metrics.recordConflict();</span>
+<span class="fc" id="L61">                            return Mono.error(new PaymentOrderAlreadyExistsException(</span>
+<span class="fc" id="L62">                                    &quot;Payment order with external reference &quot; + command.externalReference() + &quot; already exists&quot;));</span>
+                        })
+<span class="fc" id="L64">                        : Mono.empty());</span>
+    }
+
+    private Mono&lt;PaymentOrder&gt; findByIdempotencyKey(InitiatePaymentOrderCommand command) {
+<span class="fc" id="L68">        return command.idempotencyKey()</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">                .filter(key -&gt; !key.isBlank())</span>
+<span class="fc" id="L70">                .map(paymentOrderRepository::findByIdempotencyKey)</span>
+<span class="fc" id="L71">                .orElseGet(Mono::empty);</span>
+    }
+
+    @Override
+    public Mono&lt;PaymentOrder&gt; getById(String id) {
+<span class="fc" id="L76">        return paymentOrderRepository.findById(id)</span>
+<span class="fc" id="L77">                .switchIfEmpty(Mono.error(new PaymentOrderNotFoundException(&quot;Payment order &quot; + id + &quot; not found&quot;)));</span>
+    }
+
+    @Override
+    public Mono&lt;PaymentOrder&gt; getStatusById(String id) {
+<span class="fc" id="L82">        return getById(id);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

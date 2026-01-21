@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaymentOrder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">payment-initiation</a> &gt; <a href="index.source.html" class="el_package">com.jolivarez.paymentinitiation.adapter.in.web.model</a> &gt; <span class="el_source">PaymentOrder.java</span></div><h1>PaymentOrder.java</h1><pre class="source lang-java linenums">package com.jolivarez.paymentinitiation.adapter.in.web.model;
+
+import java.net.URI;
+import java.util.Objects;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import com.jolivarez.paymentinitiation.adapter.in.web.model.AccountReference;
+import com.jolivarez.paymentinitiation.adapter.in.web.model.Money;
+import com.jolivarez.paymentinitiation.adapter.in.web.model.PaymentOrderStatusEnum;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.Arrays;
+import org.openapitools.jackson.nullable.JsonNullable;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.util.NoSuchElementException;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.time.OffsetDateTime;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import org.hibernate.validator.constraints.*;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+
+import java.util.*;
+import jakarta.annotation.Generated;
+
+/**
+ * PaymentOrder
+ */
+
+@Generated(value = &quot;org.openapitools.codegen.languages.SpringCodegen&quot;, date = &quot;2026-01-20T23:36:09.850256500-05:00[America/Guayaquil]&quot;)
+public class PaymentOrder {
+
+  private String id;
+
+  private String externalReference;
+
+  private AccountReference debtorAccount;
+
+  private AccountReference creditorAccount;
+
+  private Money instructedAmount;
+
+<span class="nc" id="L45">  private JsonNullable&lt;String&gt; remittanceInformation = JsonNullable.&lt;String&gt;undefined();</span>
+
+  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+  private LocalDate requestedExecutionDate;
+
+  private PaymentOrderStatusEnum status;
+
+  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+  private OffsetDateTime createdAt;
+
+  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+  private OffsetDateTime updatedAt;
+
+  public PaymentOrder() {
+<span class="nc" id="L59">    super();</span>
+<span class="nc" id="L60">  }</span>
+
+  /**
+   * Constructor with only required parameters
+   */
+<span class="nc" id="L65">  public PaymentOrder(String id, String externalReference, AccountReference debtorAccount, AccountReference creditorAccount, Money instructedAmount, LocalDate requestedExecutionDate, PaymentOrderStatusEnum status, OffsetDateTime createdAt, OffsetDateTime updatedAt) {</span>
+<span class="nc" id="L66">    this.id = id;</span>
+<span class="nc" id="L67">    this.externalReference = externalReference;</span>
+<span class="nc" id="L68">    this.debtorAccount = debtorAccount;</span>
+<span class="nc" id="L69">    this.creditorAccount = creditorAccount;</span>
+<span class="nc" id="L70">    this.instructedAmount = instructedAmount;</span>
+<span class="nc" id="L71">    this.requestedExecutionDate = requestedExecutionDate;</span>
+<span class="nc" id="L72">    this.status = status;</span>
+<span class="nc" id="L73">    this.createdAt = createdAt;</span>
+<span class="nc" id="L74">    this.updatedAt = updatedAt;</span>
+<span class="nc" id="L75">  }</span>
+
+  public PaymentOrder id(String id) {
+<span class="nc" id="L78">    this.id = id;</span>
+<span class="nc" id="L79">    return this;</span>
+  }
+
+  /**
+   * Payment order id (e.g., PO-0001)
+   * @return id
+  */
+  @NotNull 
+  @Schema(name = &quot;id&quot;, description = &quot;Payment order id (e.g., PO-0001)&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty(&quot;id&quot;)
+  public String getId() {
+<span class="nc" id="L90">    return id;</span>
+  }
+
+  public void setId(String id) {
+<span class="nc" id="L94">    this.id = id;</span>
+<span class="nc" id="L95">  }</span>
+
+  public PaymentOrder externalReference(String externalReference) {
+<span class="nc" id="L98">    this.externalReference = externalReference;</span>
+<span class="nc" id="L99">    return this;</span>
+  }
+
+  /**
+   * Get externalReference
+   * @return externalReference
+  */
+  @NotNull 
+  @Schema(name = &quot;externalReference&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty(&quot;externalReference&quot;)
+  public String getExternalReference() {
+<span class="nc" id="L110">    return externalReference;</span>
+  }
+
+  public void setExternalReference(String externalReference) {
+<span class="nc" id="L114">    this.externalReference = externalReference;</span>
+<span class="nc" id="L115">  }</span>
+
+  public PaymentOrder debtorAccount(AccountReference debtorAccount) {
+<span class="nc" id="L118">    this.debtorAccount = debtorAccount;</span>
+<span class="nc" id="L119">    return this;</span>
+  }
+
+  /**
+   * Get debtorAccount
+   * @return debtorAccount
+  */
+  @NotNull @Valid 
+  @Schema(name = &quot;debtorAccount&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty(&quot;debtorAccount&quot;)
+  public AccountReference getDebtorAccount() {
+<span class="nc" id="L130">    return debtorAccount;</span>
+  }
+
+  public void setDebtorAccount(AccountReference debtorAccount) {
+<span class="nc" id="L134">    this.debtorAccount = debtorAccount;</span>
+<span class="nc" id="L135">  }</span>
+
+  public PaymentOrder creditorAccount(AccountReference creditorAccount) {
+<span class="nc" id="L138">    this.creditorAccount = creditorAccount;</span>
+<span class="nc" id="L139">    return this;</span>
+  }
+
+  /**
+   * Get creditorAccount
+   * @return creditorAccount
+  */
+  @NotNull @Valid 
+  @Schema(name = &quot;creditorAccount&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty(&quot;creditorAccount&quot;)
+  public AccountReference getCreditorAccount() {
+<span class="nc" id="L150">    return creditorAccount;</span>
+  }
+
+  public void setCreditorAccount(AccountReference creditorAccount) {
+<span class="nc" id="L154">    this.creditorAccount = creditorAccount;</span>
+<span class="nc" id="L155">  }</span>
+
+  public PaymentOrder instructedAmount(Money instructedAmount) {
+<span class="nc" id="L158">    this.instructedAmount = instructedAmount;</span>
+<span class="nc" id="L159">    return this;</span>
+  }
+
+  /**
+   * Get instructedAmount
+   * @return instructedAmount
+  */
+  @NotNull @Valid 
+  @Schema(name = &quot;instructedAmount&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty(&quot;instructedAmount&quot;)
+  public Money getInstructedAmount() {
+<span class="nc" id="L170">    return instructedAmount;</span>
+  }
+
+  public void setInstructedAmount(Money instructedAmount) {
+<span class="nc" id="L174">    this.instructedAmount = instructedAmount;</span>
+<span class="nc" id="L175">  }</span>
+
+  public PaymentOrder remittanceInformation(String remittanceInformation) {
+<span class="nc" id="L178">    this.remittanceInformation = JsonNullable.of(remittanceInformation);</span>
+<span class="nc" id="L179">    return this;</span>
+  }
+
+  /**
+   * Get remittanceInformation
+   * @return remittanceInformation
+  */
+  
+  @Schema(name = &quot;remittanceInformation&quot;, requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @JsonProperty(&quot;remittanceInformation&quot;)
+  public JsonNullable&lt;String&gt; getRemittanceInformation() {
+<span class="nc" id="L190">    return remittanceInformation;</span>
+  }
+
+  public void setRemittanceInformation(JsonNullable&lt;String&gt; remittanceInformation) {
+<span class="nc" id="L194">    this.remittanceInformation = remittanceInformation;</span>
+<span class="nc" id="L195">  }</span>
+
+  public PaymentOrder requestedExecutionDate(LocalDate requestedExecutionDate) {
+<span class="nc" id="L198">    this.requestedExecutionDate = requestedExecutionDate;</span>
+<span class="nc" id="L199">    return this;</span>
+  }
+
+  /**
+   * Get requestedExecutionDate
+   * @return requestedExecutionDate
+  */
+  @NotNull @Valid 
+  @Schema(name = &quot;requestedExecutionDate&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty(&quot;requestedExecutionDate&quot;)
+  public LocalDate getRequestedExecutionDate() {
+<span class="nc" id="L210">    return requestedExecutionDate;</span>
+  }
+
+  public void setRequestedExecutionDate(LocalDate requestedExecutionDate) {
+<span class="nc" id="L214">    this.requestedExecutionDate = requestedExecutionDate;</span>
+<span class="nc" id="L215">  }</span>
+
+  public PaymentOrder status(PaymentOrderStatusEnum status) {
+<span class="nc" id="L218">    this.status = status;</span>
+<span class="nc" id="L219">    return this;</span>
+  }
+
+  /**
+   * Get status
+   * @return status
+  */
+  @NotNull @Valid 
+  @Schema(name = &quot;status&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty(&quot;status&quot;)
+  public PaymentOrderStatusEnum getStatus() {
+<span class="nc" id="L230">    return status;</span>
+  }
+
+  public void setStatus(PaymentOrderStatusEnum status) {
+<span class="nc" id="L234">    this.status = status;</span>
+<span class="nc" id="L235">  }</span>
+
+  public PaymentOrder createdAt(OffsetDateTime createdAt) {
+<span class="nc" id="L238">    this.createdAt = createdAt;</span>
+<span class="nc" id="L239">    return this;</span>
+  }
+
+  /**
+   * Get createdAt
+   * @return createdAt
+  */
+  @NotNull @Valid 
+  @Schema(name = &quot;createdAt&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty(&quot;createdAt&quot;)
+  public OffsetDateTime getCreatedAt() {
+<span class="nc" id="L250">    return createdAt;</span>
+  }
+
+  public void setCreatedAt(OffsetDateTime createdAt) {
+<span class="nc" id="L254">    this.createdAt = createdAt;</span>
+<span class="nc" id="L255">  }</span>
+
+  public PaymentOrder updatedAt(OffsetDateTime updatedAt) {
+<span class="nc" id="L258">    this.updatedAt = updatedAt;</span>
+<span class="nc" id="L259">    return this;</span>
+  }
+
+  /**
+   * Get updatedAt
+   * @return updatedAt
+  */
+  @NotNull @Valid 
+  @Schema(name = &quot;updatedAt&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty(&quot;updatedAt&quot;)
+  public OffsetDateTime getUpdatedAt() {
+<span class="nc" id="L270">    return updatedAt;</span>
+  }
+
+  public void setUpdatedAt(OffsetDateTime updatedAt) {
+<span class="nc" id="L274">    this.updatedAt = updatedAt;</span>
+<span class="nc" id="L275">  }</span>
+
+  @Override
+  public boolean equals(Object o) {
+<span class="nc bnc" id="L279" title="All 2 branches missed.">    if (this == o) {</span>
+<span class="nc" id="L280">      return true;</span>
+    }
+<span class="nc bnc" id="L282" title="All 4 branches missed.">    if (o == null || getClass() != o.getClass()) {</span>
+<span class="nc" id="L283">      return false;</span>
+    }
+<span class="nc" id="L285">    PaymentOrder paymentOrder = (PaymentOrder) o;</span>
+<span class="nc bnc" id="L286" title="All 2 branches missed.">    return Objects.equals(this.id, paymentOrder.id) &amp;&amp;</span>
+<span class="nc bnc" id="L287" title="All 2 branches missed.">        Objects.equals(this.externalReference, paymentOrder.externalReference) &amp;&amp;</span>
+<span class="nc bnc" id="L288" title="All 2 branches missed.">        Objects.equals(this.debtorAccount, paymentOrder.debtorAccount) &amp;&amp;</span>
+<span class="nc bnc" id="L289" title="All 2 branches missed.">        Objects.equals(this.creditorAccount, paymentOrder.creditorAccount) &amp;&amp;</span>
+<span class="nc bnc" id="L290" title="All 2 branches missed.">        Objects.equals(this.instructedAmount, paymentOrder.instructedAmount) &amp;&amp;</span>
+<span class="nc bnc" id="L291" title="All 2 branches missed.">        equalsNullable(this.remittanceInformation, paymentOrder.remittanceInformation) &amp;&amp;</span>
+<span class="nc bnc" id="L292" title="All 2 branches missed.">        Objects.equals(this.requestedExecutionDate, paymentOrder.requestedExecutionDate) &amp;&amp;</span>
+<span class="nc bnc" id="L293" title="All 2 branches missed.">        Objects.equals(this.status, paymentOrder.status) &amp;&amp;</span>
+<span class="nc bnc" id="L294" title="All 2 branches missed.">        Objects.equals(this.createdAt, paymentOrder.createdAt) &amp;&amp;</span>
+<span class="nc bnc" id="L295" title="All 2 branches missed.">        Objects.equals(this.updatedAt, paymentOrder.updatedAt);</span>
+  }
+
+  private static &lt;T&gt; boolean equalsNullable(JsonNullable&lt;T&gt; a, JsonNullable&lt;T&gt; b) {
+<span class="nc bnc" id="L299" title="All 12 branches missed.">    return a == b || (a != null &amp;&amp; b != null &amp;&amp; a.isPresent() &amp;&amp; b.isPresent() &amp;&amp; Objects.deepEquals(a.get(), b.get()));</span>
+  }
+
+  @Override
+  public int hashCode() {
+<span class="nc" id="L304">    return Objects.hash(id, externalReference, debtorAccount, creditorAccount, instructedAmount, hashCodeNullable(remittanceInformation), requestedExecutionDate, status, createdAt, updatedAt);</span>
+  }
+
+  private static &lt;T&gt; int hashCodeNullable(JsonNullable&lt;T&gt; a) {
+<span class="nc bnc" id="L308" title="All 2 branches missed.">    if (a == null) {</span>
+<span class="nc" id="L309">      return 1;</span>
+    }
+<span class="nc bnc" id="L311" title="All 2 branches missed.">    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;</span>
+  }
+
+  @Override
+  public String toString() {
+<span class="nc" id="L316">    StringBuilder sb = new StringBuilder();</span>
+<span class="nc" id="L317">    sb.append(&quot;class PaymentOrder {\n&quot;);</span>
+<span class="nc" id="L318">    sb.append(&quot;    id: &quot;).append(toIndentedString(id)).append(&quot;\n&quot;);</span>
+<span class="nc" id="L319">    sb.append(&quot;    externalReference: &quot;).append(toIndentedString(externalReference)).append(&quot;\n&quot;);</span>
+<span class="nc" id="L320">    sb.append(&quot;    debtorAccount: &quot;).append(toIndentedString(debtorAccount)).append(&quot;\n&quot;);</span>
+<span class="nc" id="L321">    sb.append(&quot;    creditorAccount: &quot;).append(toIndentedString(creditorAccount)).append(&quot;\n&quot;);</span>
+<span class="nc" id="L322">    sb.append(&quot;    instructedAmount: &quot;).append(toIndentedString(instructedAmount)).append(&quot;\n&quot;);</span>
+<span class="nc" id="L323">    sb.append(&quot;    remittanceInformation: &quot;).append(toIndentedString(remittanceInformation)).append(&quot;\n&quot;);</span>
+<span class="nc" id="L324">    sb.append(&quot;    requestedExecutionDate: &quot;).append(toIndentedString(requestedExecutionDate)).append(&quot;\n&quot;);</span>
+<span class="nc" id="L325">    sb.append(&quot;    status: &quot;).append(toIndentedString(status)).append(&quot;\n&quot;);</span>
+<span class="nc" id="L326">    sb.append(&quot;    createdAt: &quot;).append(toIndentedString(createdAt)).append(&quot;\n&quot;);</span>
+<span class="nc" id="L327">    sb.append(&quot;    updatedAt: &quot;).append(toIndentedString(updatedAt)).append(&quot;\n&quot;);</span>
+<span class="nc" id="L328">    sb.append(&quot;}&quot;);</span>
+<span class="nc" id="L329">    return sb.toString();</span>
+  }
+
+  /**
+   * Convert the given object to string with each line indented by 4 spaces
+   * (except the first line).
+   */
+  private String toIndentedString(Object o) {
+<span class="nc bnc" id="L337" title="All 2 branches missed.">    if (o == null) {</span>
+<span class="nc" id="L338">      return &quot;null&quot;;</span>
+    }
+<span class="nc" id="L340">    return o.toString().replace(&quot;\n&quot;, &quot;\n    &quot;);</span>
+  }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
